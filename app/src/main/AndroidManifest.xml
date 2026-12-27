@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- Floating overlay pins, circular watch zones, and control pill -->
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+
+    <!-- Foreground service for floating overlay & Android 14+ MediaProjection capture -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION" />
+
+    <!-- Android 13+ notification permission for foreground service controls -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
+    <!-- Subtle haptic pulse when a Watch Zone triggers -->
+    <uses-permission android:name="android.permission.VIBRATE" />
+
+    <!-- Intentionally NO INTERNET permission: 100% on-device processing -->
+
+    <application
+        android:allowBackup="true"
+        android:icon="@drawable/ic_launcher_foreground"
+        android:roundIcon="@drawable/ic_launcher_foreground"
+        android:label="@string/app_name"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.OverlayControl">
+
+        <activity
+            android:name=".ui.MainActivity"
+            android:exported="true"
+            android:launchMode="singleTop">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- Built-in interactive Demo Arena for trying Watchers & linked Clickers -->
+        <activity
+            android:name=".ui.DemoActivity"
+            android:exported="false" />
+
+        <!-- Interactive screenshot teaching & annotation screen for learned Visual Actions -->
+        <activity
+            android:name=".ui.VisualTeachActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
+        <!-- Transparent helper Activity for requesting MediaProjection consent from the overlay pill -->
+        <activity
+            android:name=".ui.ProjectionPermissionActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:taskAffinity=""
+            android:theme="@style/Theme.OverlayControl.Transparent" />
+
+        <!-- Floating overlay control & optional screen-change watcher service -->
+        <service
+            android:name=".service.OverlayControllerService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse|mediaProjection">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="User-visible floating overlay controls for placing auto-click targets and circular graphic change watch zones." />
+        </service>
+
+        <!-- Accessibility Service strictly scoped to dispatching user-configured tap gestures -->
+        <service
+            android:name=".service.AutoClickAccessibilityService"
+            android:exported="true"
+            android:label="@string/accessibility_service_label"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.accessibilityservice"
+                android:resource="@xml/accessibility_service_config" />
+        </service>
+
+    </application>
+
+</manifest>
