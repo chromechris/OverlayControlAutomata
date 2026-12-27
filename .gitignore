@@ -5,6 +5,8 @@ build/
 app/build/
 captures/
 *.apk
+!apk/
+!apk/*.apk
 *.aab
 *.ap_
 *.dex
