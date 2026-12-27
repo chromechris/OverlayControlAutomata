@@ -1,0 +1,63 @@
+name: Android CI & Release Artifacts
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Gradle 8.13
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.13'
+
+      - name: Run unit tests & build APKs/AAB
+        run: |
+          gradle --no-daemon testDebugUnitTest assembleDebug assembleDebugAndroidTest assembleRelease bundleRelease
+
+      - name: Stage cleanly named artifacts
+        run: |
+          mkdir -p dist
+          cp app/build/outputs/apk/debug/app-debug.apk dist/OverlayControlAutomata-debug.apk
+          cp app/build/outputs/apk/release/app-release.apk dist/OverlayControlAutomata-release.apk
+          cp app/build/outputs/bundle/release/app-release.aab dist/OverlayControlAutomata-release.aab
+          ls -lh dist/
+
+      - name: Upload debug APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: OverlayControlAutomata-debug-apk
+          path: dist/OverlayControlAutomata-debug.apk
+          retention-days: 30
+
+      - name: Upload release APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: OverlayControlAutomata-release-apk
+          path: dist/OverlayControlAutomata-release.apk
+          retention-days: 30
+
+      - name: Upload release AAB artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: OverlayControlAutomata-release-aab
+          path: dist/OverlayControlAutomata-release.aab
+          retention-days: 30
